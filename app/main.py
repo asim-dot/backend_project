@@ -3,6 +3,9 @@ from .models import UserCreate
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi import Request
+from fastapi import HTTPException
+from datetime import datetime, timedelta
+from .app_limiter import check_rate_limit
 
 app = FastAPI()
 
@@ -17,6 +20,8 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 
 @app.post('/users', status_code=201)
 def create_user(payload: UserCreate):
+
+    check_rate_limit(payload.email)
 
     return {
         'email': payload.email,
